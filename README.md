@@ -10,7 +10,7 @@ A minimal monorepo for a full-stack TypeScript application.
 Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 
 > [!IMPORTANT]  
-> Please read the **Connect to a real Firebase project** and **Deploy** sections fully. Before deploying, you must configure your repo with the correct secrets and variables. If not configured, automatic deployment will be skipped.
+> Please read the **Connect to a real Firebase project** and **Deploy** sections below fully. Before deploying, you must configure your repo with the correct secrets and variables. If not configured, automatic deployment will be skipped.
 
 ## What's included?
 
@@ -20,7 +20,9 @@ Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 - Authentication state provided through the router context
 - Demo procedures, queries, and mutations
 - Sample unit and E2E tests
-  - Unit tests run against the firebase emulator. You have full access to service like Firestore and auth without the need for mocks!
+
+> [!NOTE]  
+> Unit tests are configured to run against the Firebase emulator. You have full emulated access to services like Firestore and auth without the need for mocks. Calls to those services in your code running under vitest will automatically hit the emulated services without any test-specific changes needed.
 
 ## Before you start
 
@@ -210,7 +212,7 @@ import { auth } from "../lib/firebase.ts"; // error
    Firebase ID token necessary.
 3. Call the procedure from the frontend with `trpc.<name>.queryOptions()`.
 
-Your editor should the new input and output types for the procedure live.
+Your editor should show the new input and output types for the procedure live.
 
 For unit tests of the new procedure, copy the pattern in
 `packages/backend/src/routers/index.test.ts` and `packages/backend/src/routers/notes.test.ts`. These tests call the procedures
