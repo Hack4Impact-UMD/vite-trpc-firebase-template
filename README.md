@@ -9,6 +9,9 @@ A minimal monorepo for a full-stack TypeScript application.
 
 Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 
+> [!IMPORTANT]  
+> Please read the **Connect to a real Firebase project** and **Deploy** sections fully. Before deploying, you must configure your repo with the correct secrets and variables. If not configured, automatic deployment will be skipped.
+
 ## What's included?
 
 - Basic routing setup with some example pages and protected routes
@@ -66,7 +69,43 @@ pnpm typecheck
 pnpm test
 ```
 
-Note: `pnpm test:e2e` starts the development environment if it is not running.
+> [!IMPORTANT]  
+> CI checks may not be required after cloning the template. See the CI section below for details.
+
+## Connect to a real Firebase project
+
+1. Make a project in the [Firebase console](https://console.firebase.google.com).
+2. Turn on Authentication, Firestore, Hosting, and Cloud Functions.
+3. Set the project for the Firebase CLI:
+
+   ```sh
+   pnpm exec firebase use --add
+   ```
+
+4. Copy `.env.example` to `.env`.
+5. Put your web app configuration in `.env`.
+
+## Deploy
+
+To deploy manually, run:
+
+```sh
+pnpm deploy
+```
+
+Cloud functions are built with esbuild which puts the backend and `@repo/common` into one file,
+`packages/backend/dist/index.js`. The build also writes a small
+`package.json` next to it. That file has no `workspace:*` dependency, so
+Firebase can install it. This is necessary, because Firebase cannot read a
+pnpm workspace.
+
+To configure automatic deployment with GitHub Actions, you must set the following values and secrets. If these are not set, the deploy action will be skipped:
+
+- Replace all instances of `demo-vtf-template` with your real project ID.
+- GitHub actions secret `FIREBASE_SERVICE_ACCOUNT` - a service account key, in JSON.
+- GitHub actions secret `VITE_FIREBASE_API_KEY`.
+- GitHub actions variables `FIREBASE_PROJECT_ID`, `VITE_FIREBASE_AUTH_DOMAIN`,
+  `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`.
 
 ## Why use this stack?
 
@@ -176,41 +215,6 @@ Your editor should the new input and output types for the procedure live.
 For unit tests of the new procedure, copy the pattern in
 `packages/backend/src/routers/index.test.ts` and `packages/backend/src/routers/notes.test.ts`. These tests call the procedures
 directly and have access to Firebase emulator services. You should not mock firestore or other emulated services.
-
-## Connect to a real Firebase project
-
-1. Make a project in the [Firebase console](https://console.firebase.google.com).
-2. Turn on Authentication, Firestore, Hosting, and Cloud Functions.
-3. Set the project for the Firebase CLI:
-
-   ```sh
-   pnpm exec firebase use --add
-   ```
-
-4. Copy `.env.example` to `.env`.
-5. Put your web app configuration in `.env`.
-
-## Deploy
-
-To deploy manually, run:
-
-```sh
-pnpm deploy
-```
-
-Cloud functions are built with esbuild which puts the backend and `@repo/common` into one file,
-`packages/backend/dist/index.js`. The build also writes a small
-`package.json` next to it. That file has no `workspace:*` dependency, so
-Firebase can install it. This is necessary, because Firebase cannot read a
-pnpm workspace.
-
-To configure automatic deployment with GitHub Actions, you must set the following values and configuration. If these are not set, the deploy action will be skipped:
-
-- Replace all instances of `demo-vtf-template` with your real project ID.
-- GitHub actions secret `FIREBASE_SERVICE_ACCOUNT` - a service account key, in JSON.
-- GitHub actions secret `VITE_FIREBASE_API_KEY`.
-- GitHub actions variables `FIREBASE_PROJECT_ID`, `VITE_FIREBASE_AUTH_DOMAIN`,
-  `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`.
 
 ## CI checks
 
