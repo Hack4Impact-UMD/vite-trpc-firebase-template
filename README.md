@@ -22,7 +22,7 @@ Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 - Sample unit and E2E tests
 
 > [!NOTE]  
-> Unit tests are configured to run against the Firebase emulator. You have full emulated access to services like Firestore and auth without the need for mocks. Calls to those services in your code running under vitest will automatically hit the emulated services without any test-specific changes needed.
+> Unit and E2E tests are configured to run against the Firebase emulator. You have full emulated access to services like Firestore and auth without the need for mocks. Calls to those services in your code running under vitest or playwright will automatically hit the emulated services without any test-specific changes needed.
 
 ## Before you start
 
