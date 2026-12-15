@@ -5,7 +5,7 @@ A minimal monorepo for a full-stack TypeScript application.
 - **Frontend** - React and Vite with [TanStack Router](https://tanstack.com/router) and Tailwind CSS, in
   `packages/frontend`.
 - **Backend** - [tRPC](https://trpc.io) on Express, on Firebase Cloud Functions, in `packages/backend`.
-- **Shared code** - types and arktype schemas, in `packages/common`.
+- **Shared code** - types, utils, and arktype schemas, in `packages/common`.
 
 Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 
@@ -17,6 +17,7 @@ Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
 - Authentication state provided through the router context
 - Demo procedures, queries, and mutations
 - Sample unit and E2E tests
+  - Unit tests run against the firebase emulator. You have full access to service like Firestore and auth without the need for mocks!
 
 ## Before you start
 
@@ -28,10 +29,7 @@ Install these tools first:
 | pnpm    | 11 or later                                            |
 | Java    | 21 or later (the Auth and Firestore emulators need it) |
 
-You do not need a Firebase account to start. The template uses the project ID
-`demo-vtf-template`. Firebase treats a `demo-` project as an offline project.
-Before deploying, make sure to replace all instances of `demo-vtf-template`
-with your actual Firebase project ID.
+Note: Before deploying, make sure to replace all instances of `demo-vtf-template` with your actual Firebase project ID.
 
 ## Install
 
@@ -45,7 +43,7 @@ pnpm install
 pnpm dev
 ```
 
-This command starts three processes:
+The dev command starts three processes:
 
 - Vite, on <http://127.0.0.1:5173>.
 - The esbuild watcher, which bundles the backend after each change.
@@ -68,7 +66,7 @@ pnpm typecheck
 pnpm test
 ```
 
-`pnpm test:e2e` starts the development environment if it is not running.
+Note: `pnpm test:e2e` starts the development environment if it is not running.
 
 ## Why use this stack?
 
@@ -134,26 +132,24 @@ compatible with `eslint` and `oxfmt` is fully compatible with `prettier`.
 
 The frontend always calls the relative path `/api/trpc`.
 
-- In development, Vite sends `/api` to the Functions emulator.
+- In development, Vite proxies `/api` to the Functions emulator.
 - In production, Firebase Hosting sends `/api/**` to the `api` function.
-
-Express receives the same path in the two conditions. The tRPC client does not
-examine the environment.
 
 ## Add a page
 
-TanStack Router reads the files in `packages/frontend/src/routes`. The name of
-the file and its path gives the URL.
+TanStack Router reads the files in `packages/frontend/src/routes`. TanStack Router uses file-based routing, meaning the name of the file and its path gives the route URL.
 
-1. Ensure the dev environment is running
+To add a page:
+
+1. Ensure the dev environment is running. This is necessary for Vite to autogenerate the route boilerplate after you create route file.
 1. Make a file, for example `src/routes/about.tsx`.
 1. Vite will autogenerate the route scaffold in the file for you.
 
-The Vite plugin writes `src/routeTree.gen.ts` again after each change.
+The Vite plugin writes `src/routeTree.gen.ts` again after each change. Never edit this file manually.
 
 ## Import paths
 
-Lint rules ban relative import path s. Use one of these aliases instead:
+Lint rules ban relative import paths in favor of one of these aliases:
 
 | Alias         | Points to                 |
 | ------------- | ------------------------- |
@@ -175,12 +171,11 @@ import { auth } from "../lib/firebase.ts"; // error
    Firebase ID token necessary.
 3. Call the procedure from the frontend with `trpc.<name>.queryOptions()`.
 
-The editor shows the new types immediately. No build step is necessary,
-because each package exports its TypeScript source.
+Your editor should the new input and output types for the procedure live.
 
-For a test of the new procedure, copy the pattern in
-`packages/backend/src/routers/index.test.ts`. These tests call the procedures
-directly. They do not need the emulators.
+For unit tests of the new procedure, copy the pattern in
+`packages/backend/src/routers/index.test.ts` and `packages/backend/src/routers/notes.test.ts`. These tests call the procedures
+directly and have access to Firebase emulator services. You should not mock firestore or other emulated services.
 
 ## Connect to a real Firebase project
 
@@ -197,32 +192,29 @@ directly. They do not need the emulators.
 
 ## Deploy
 
+To deploy manually, run:
+
 ```sh
 pnpm deploy
 ```
 
-The command does two steps. First it builds the two packages. Then it sends
-them to Firebase.
-
-esbuild puts the backend and `@repo/common` into one file,
+Cloud functions are built with esbuild which puts the backend and `@repo/common` into one file,
 `packages/backend/dist/index.js`. The build also writes a small
 `package.json` next to it. That file has no `workspace:*` dependency, so
 Firebase can install it. This is necessary, because Firebase cannot read a
 pnpm workspace.
 
-`.github/workflows/deploy.yaml` does the same steps after each push to `main`.
-Add these values to the repository first:
+To configure automatic deployment with GitHub Actions, you must set the following values and configuration. If these are not set, the deploy action will be skipped:
 
 - Replace all instances of `demo-vtf-template` with your real project ID.
-- Secret `FIREBASE_SERVICE_ACCOUNT` - a service account key, in JSON.
-- Secret `VITE_FIREBASE_API_KEY`.
-- Variables `FIREBASE_PROJECT_ID`, `VITE_FIREBASE_AUTH_DOMAIN`,
+- GitHub actions secret `FIREBASE_SERVICE_ACCOUNT` - a service account key, in JSON.
+- GitHub actions secret `VITE_FIREBASE_API_KEY`.
+- GitHub actions variables `FIREBASE_PROJECT_ID`, `VITE_FIREBASE_AUTH_DOMAIN`,
   `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`.
 
-## Make the CI checks blocking
+## CI checks
 
-`.github/workflows/checks.yaml` runs six jobs on each pull request. GitHub does
-not block a merge until you make the jobs necessary. Do this one time:
+After cloning this template, CI jobs may not be marked as blocking/required. In order to make the full CI suite blocking, use the following command or the GitHub rulesets UI:
 
 ```sh
 gh api -X POST repos/:owner/:repo/rulesets --input - <<'EOF'
@@ -262,6 +254,7 @@ packages/backend    tRPC router, Express app, auth middleware.
 packages/frontend   React application, routes, and tRPC client.
 e2e                 Playwright tests.
 firebase.json       Emulators, Hosting rewrite, and function source.
+firebase.test.json  Emulator ports for unit tests, separate from dev.
 turbo.json          The build, typecheck, and lint tasks.
 vitest.config.ts    One unit-test runner for all packages.
 ```
