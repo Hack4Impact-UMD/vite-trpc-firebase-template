@@ -33,6 +33,11 @@ export default defineConfig({
           root: "packages/backend",
           environment: "node",
           include: ["src/**/*.test.ts"],
+          fileParallelism: false,
+          env: {
+            FUNCTIONS_EMULATOR: "true",
+            APPCHECK_EMULATOR_BYPASS: "true",
+          },
         },
       },
       {

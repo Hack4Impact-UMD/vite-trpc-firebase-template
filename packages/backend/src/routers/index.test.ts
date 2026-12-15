@@ -4,10 +4,6 @@ import { describe, expect, it } from "vitest";
 import type { Context } from "@backend/trpc/context.ts";
 import { createCaller } from "@backend/routers/index.ts";
 
-/**
- * Procedures are called directly, so these tests need no emulator and no
- * HTTP. Copy this pattern when you add a procedure.
- */
 function caller(session: Context["session"]) {
   // `hello` and `me` never touch Firestore, so a stub is enough here.
   const db = undefined as unknown as Firestore;
