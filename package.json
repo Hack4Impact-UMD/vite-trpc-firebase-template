@@ -9,10 +9,10 @@
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
-    "lint": "turbo run lint && oxlint e2e playwright.config.ts vitest.config.ts",
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r --parallel run typecheck && tsc --noEmit -p tsconfig.json",
+    "lint": "pnpm -r --parallel run lint && oxlint e2e playwright.config.ts vitest.config.ts",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "firebase emulators:exec --config firebase.test.json --only auth,firestore --project demo-test \"vitest run\"",
@@ -21,7 +21,7 @@
     "test:e2e:ui": "playwright test --ui",
     "checks": "pnpm run \"/^(lint|format:check|typecheck|test)$/\"",
     "emulators": "firebase emulators:start --only auth,functions,firestore",
-    "deploy": "turbo run build && firebase deploy"
+    "deploy": "pnpm -r run build && firebase deploy"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
@@ -31,7 +31,6 @@
     "jsdom": "^30.0.1",
     "oxfmt": "^0.65.0",
     "oxlint": "^1.80.0",
-    "turbo": "^2.10.12",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11"
   }

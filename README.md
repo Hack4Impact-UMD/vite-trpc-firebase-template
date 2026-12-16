@@ -7,8 +7,6 @@ A minimal monorepo for a full-stack TypeScript application.
 - **Backend** - [tRPC](https://trpc.io) on Express, on Firebase Cloud Functions, in `packages/backend`.
 - **Shared code** - types, utils, and arktype schemas, in `packages/common`.
 
-Monorepo tooling is provided by [Turborepo](https://turborepo.dev).
-
 > [!IMPORTANT]  
 > Please read the **Connect to a real Firebase project** and **Deploy** sections below fully. Before deploying, you must configure your repo with the correct secrets and variables. If not configured, automatic deployment will be skipped.
 
@@ -261,6 +259,5 @@ packages/frontend   React application, routes, and tRPC client.
 e2e                 Playwright tests.
 firebase.json       Emulators, Hosting rewrite, and function source.
 firebase.test.json  Emulator ports for unit tests, separate from dev.
-turbo.json          The build, typecheck, and lint tasks.
 vitest.config.ts    One unit-test runner for all packages.
 ```
